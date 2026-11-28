@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import {
   AGE_BRACKETS,
+  CONTACT_METHODS,
   GENDERS,
   HEAR_ABOUT_US,
   MARITAL_STATUSES,
@@ -27,15 +28,15 @@ export const submissionSchema = z.object({
     maritalStatusOther: s(100),
     dateOfBirth: z.iso.date().nullable(),
     ageBracket: choice(AGE_BRACKETS),
-    nationality: s(100),
   }),
   contact: z.object({
     phone: z.string().trim().min(7).max(30),
-    email: z.email().nullable(),
+    email: z.email(),
+    preferredContact: choice(CONTACT_METHODS),
     address: z.object({
       line1: s(200),
       line2: s(100),
-      city: s(100),
+      city: z.string().trim().min(1).max(100),
       state: s(100),
       zipCode: z.string().trim().min(1).max(20),
       country: s(100),

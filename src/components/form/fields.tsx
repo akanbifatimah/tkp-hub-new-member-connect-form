@@ -1,6 +1,5 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
 import { useId, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import type { UseFormRegisterReturn } from "react-hook-form";
 
@@ -15,25 +14,20 @@ const borderFor = (error?: string) => (error ? "border-maroon-600/70 bg-maroon-1
 
 export function ErrorText({ id, message }: { id: string; message?: string }) {
   return (
-    <AnimatePresence initial={false}>
+    <>
       {message ? (
-        <motion.p
-          key={message}
+        <p
           id={id}
           role="alert"
-          initial={{ opacity: 0, y: -4, height: 0 }}
-          animate={{ opacity: 1, y: 0, height: "auto" }}
-          exit={{ opacity: 0, y: -4, height: 0 }}
-          transition={{ duration: 0.2 }}
           className="mt-1.5 flex items-center gap-1.5 text-[13px] font-semibold text-maroon-600"
         >
           <svg aria-hidden viewBox="0 0 16 16" className="size-3.5 shrink-0 fill-current">
             <path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm-.75 3.5h1.5v4.5h-1.5V4.5Zm.75 7.25a.9.9 0 1 1 0-1.8.9.9 0 0 1 0 1.8Z" />
           </svg>
           {message}
-        </motion.p>
+        </p>
       ) : null}
-    </AnimatePresence>
+    </>
   );
 }
 
@@ -115,7 +109,6 @@ export function TextAreaField({ label, registration, error, hint, required, clas
           aria-invalid={!!error}
           aria-describedby={describedBy}
           className={cx(inputBase, "min-h-28 resize-y leading-relaxed", borderFor(error))}
-          data-lenis-prevent
           {...rest}
           {...registration}
         />

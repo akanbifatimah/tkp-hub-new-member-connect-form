@@ -1,12 +1,10 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FormProvider, useForm, type FieldErrors, type FieldPath } from "react-hook-form";
 import { api, ApiRequestError } from "@/lib/api";
 import { CONSENT_TEXT, STEPS } from "@/lib/form-config";
-import { smoothScrollTo } from "@/lib/smooth-scroll";
 import { useQueryParam } from "@/lib/use-client";
 import { EMPTY_FORM, hydrateDraft, newMemberFormSchema, toSubmissionPayload, type NewMemberFormValues } from "@/lib/schema";
 import { SaveResumeDialog } from "./SaveResumeDialog";
@@ -39,7 +37,6 @@ export function MembersConnectForm() {
   const { handleSubmit, trigger, getValues, reset, formState } = methods;
 
   const [step, setStep] = useState(0);
-  const [direction, setDirection] = useState(1);
   const [draftToken, setDraftToken] = useState<string>();
   const [saveOpen, setSaveOpen] = useState(false);
   const [banner, setBanner] = useState<Banner>(null);
@@ -48,22 +45,22 @@ export function MembersConnectForm() {
   const resuming = !!resumeToken && !resumeDone;
   const [done, setDone] = useState<{ firstName: string } | null>(null);
   const topRef = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
 
   const scrollToTop = useCallback(() => {
     const el = topRef.current;
     // Only scroll if the top of the card is out of view.
-    if (el && el.getBoundingClientRect().top < 0) smoothScrollTo(el, -24);
+    if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: "start" });
   }, []);
 
   const goTo = useCallback(
     (next: number) => {
-      setDirection(next > step ? 1 : -1);
       setStep(next);
       setBanner(null);
       scrollToTop();
+      // Move focus to the new step heading (no mobile keyboard pop-up).
+      if (next > 0) requestAnimationFrame(() => document.getElementById("form-step-title")?.focus({ preventScroll: true }));
     },
-    [step, scrollToTop],
+    [scrollToTop],
   );
 
   // Resume from a saved link: /?resume=<token>
@@ -140,13 +137,8 @@ export function MembersConnectForm() {
                 Step {step + 1} of {STEPS.length}: {STEPS[step].title}
               </div>
 
-              <AnimatePresence initial={false}>
-                {banner ? (
-                  <motion.div
-                    key={banner.text}
-                    initial={{ opacity: 0, y: -8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
+              {banner ? (
+                  <div
                     role={banner.tone === "error" ? "alert" : "status"}
                     className={
                       "mb-6 rounded-2xl px-4 py-3 text-[14px] font-semibold " +
@@ -156,9 +148,8 @@ export function MembersConnectForm() {
                     }
                   >
                     {banner.text}
-                  </motion.div>
+                  </div>
                 ) : null}
-              </AnimatePresence>
 
               {resuming ? (
                 <div className="grid min-h-60 place-items-center" role="status">
@@ -181,24 +172,7 @@ export function MembersConnectForm() {
                       void handleSubmit(onValid, onInvalid)(e);
                     }}
                   >
-                    <AnimatePresence mode="wait" initial={false} custom={direction}>
-                      <motion.section
-                        key={step}
-                        custom={direction}
-                        variants={{
-                          enter: (d: number) => ({ opacity: 0, x: reduce ? 0 : d * 48, filter: "blur(6px)" }),
-                          center: { opacity: 1, x: 0, filter: "blur(0px)" },
-                          exit: (d: number) => ({ opacity: 0, x: reduce ? 0 : d * -48, filter: "blur(6px)" }),
-                        }}
-                        initial="enter"
-                        animate="center"
-                        exit="exit"
-                        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                        onAnimationComplete={(def) => {
-                          // Move focus to the new step heading (no mobile keyboard pop-up).
-                          if (def === "center" && step > 0) document.getElementById("form-step-title")?.focus({ preventScroll: true });
-                        }}
-                      >
+                    <section key={step}>
                         <header className="mb-7">
                           <h2 id="form-step-title" tabIndex={-1} className="outline-none font-display text-[28px] leading-tight font-semibold text-maroon-900 sm:text-[34px]">
                             {STEPS[step].title}
@@ -206,8 +180,7 @@ export function MembersConnectForm() {
                           <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-maroon-800/75">{STEPS[step].blurb}</p>
                         </header>
                         <StepBody />
-                      </motion.section>
-                    </AnimatePresence>
+                    </section>
 
                     <p className="mt-8 rounded-2xl bg-cream-200 px-4 py-3 text-[13px] leading-relaxed text-maroon-800/80">
                       <span className="font-bold text-maroon-900">Legal disclaimer: </span>
@@ -226,7 +199,7 @@ export function MembersConnectForm() {
                         <button
                           type="button"
                           onClick={() => goTo(step - 1)}
-                          className="rounded-full border border-maroon-700/25 bg-white/70 px-6 py-3 text-[15px] font-bold text-maroon-800 transition hover:-translate-y-0.5 hover:border-maroon-700/50"
+                          className="rounded-full border border-maroon-700/25 bg-white/70 px-6 py-3 text-[15px] font-bold text-maroon-800 transition hover:border-maroon-700/50"
                         >
                           Previous
                         </button>
@@ -234,12 +207,8 @@ export function MembersConnectForm() {
                       <button
                         type="submit"
                         disabled={formState.isSubmitting}
-                        className="group relative overflow-hidden rounded-full bg-linear-to-br from-maroon-600 via-maroon-700 to-maroon-900 px-8 py-3.5 text-[15px] font-extrabold text-cream-100 shadow-[0_14px_30px_-12px_rgb(110_13_18/0.9)] transition hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-80"
+                        className="rounded-full bg-linear-to-br from-maroon-600 via-maroon-700 to-maroon-900 px-8 py-3.5 text-[15px] font-extrabold text-cream-100 shadow-[0_14px_30px_-12px_rgb(110_13_18/0.9)] transition hover:brightness-110 disabled:cursor-wait disabled:opacity-80"
                       >
-                        <span
-                          aria-hidden
-                          className="absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full"
-                        />
                         <span className="relative flex items-center justify-center gap-2">
                           {formState.isSubmitting ? (
                             <>
@@ -251,7 +220,7 @@ export function MembersConnectForm() {
                           ) : (
                             <>
                               Next
-                              <svg viewBox="0 0 20 20" className="size-4 transition-transform group-hover:translate-x-1" aria-hidden>
+                              <svg viewBox="0 0 20 20" className="size-4" aria-hidden>
                                 <path d="M4 10h11m-4-5 5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                               </svg>
                             </>
@@ -289,11 +258,9 @@ function StepProgress({ step, progress }: { step: number; progress: number }) {
         aria-valuenow={step + 1}
         aria-label="Form progress"
       >
-        <motion.div
+        <div
           className="h-full rounded-full bg-linear-to-r from-maroon-700 via-maroon-600 to-gold-400"
-          initial={false}
-          animate={{ width: `${progress}%` }}
-          transition={{ type: "spring", stiffness: 120, damping: 20 }}
+          style={{ width: `${progress}%` }}
         />
       </div>
       <ol className="mt-4 hidden grid-cols-4 gap-2 sm:grid">

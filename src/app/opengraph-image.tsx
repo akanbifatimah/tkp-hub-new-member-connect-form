@@ -1,12 +1,13 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { EMBLEM } from "@/lib/form-config";
 
 export const alt = "Welcome home: New Members Connect at The King's Palace (RCCG), Katy, Texas";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const logo = `data:image/png;base64,${await readFile(join(process.cwd(), "public/tkp-logo.png"), "base64")}`;
+const logo = `data:image/png;base64,${await readFile(join(process.cwd(), "public", EMBLEM.src), "base64")}`;
 
 /** Share card for WhatsApp, Facebook, X, iMessage, etc. */
 export default async function Image() {

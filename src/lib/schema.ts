@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   AGE_BRACKETS,
+  CONTACT_METHODS,
   COUNTRIES,
   DEFAULT_COUNTRY,
   GENDERS,
@@ -48,10 +49,9 @@ export const newMemberFormSchema = z
     dobDay: z.string(),
     dobYear: z.string(),
     ageBracket: optionalChoice(AGE_BRACKETS),
-    nationality: text(100),
     address: text(200),
     apartment: text(100),
-    city: text(100),
+    city: requiredText("Please enter your city", 100),
     state: text(100),
     zipCode: requiredText("Zip code is required to assign you to a cell group", 20),
     country: z.string().refine((v) => v === "" || COUNTRIES.includes(v), "Please choose a country"),
@@ -61,7 +61,8 @@ export const newMemberFormSchema = z
       .min(1, "Please enter your phone number")
       .refine((v) => v.replace(/\D/g, "").length >= 7, "Please enter a valid phone number")
       .refine((v) => /^[+\d\s().-]+$/.test(v), "Phone numbers can only contain digits, spaces and + ( ) -"),
-    email: z.union([z.literal(""), z.email("Please enter a valid email address")]),
+    email: z.string().trim().min(1, "Please enter your email address").pipe(z.email("Please enter a valid email address")),
+    contactMethod: optionalChoice(CONTACT_METHODS),
 
     // Step 3
     bestTimeToVisit: text(200),
@@ -109,7 +110,6 @@ export const EMPTY_FORM: NewMemberFormValues = {
   dobDay: "",
   dobYear: "",
   ageBracket: "",
-  nationality: "",
   address: "",
   apartment: "",
   city: "",
@@ -118,6 +118,7 @@ export const EMPTY_FORM: NewMemberFormValues = {
   country: DEFAULT_COUNTRY,
   phone: "",
   email: "",
+  contactMethod: "",
   bestTimeToVisit: "",
   hearAboutUs: "",
   invitedBy: "",
@@ -173,15 +174,15 @@ export function toSubmissionPayload(v: NewMemberFormValues) {
       maritalStatusOther: v.maritalStatus === "Other" ? orNull(v.maritalStatusOther) : null,
       dateOfBirth: dob,
       ageBracket: orNull(v.ageBracket),
-      nationality: orNull(v.nationality),
     },
     contact: {
       phone: v.phone.trim(),
-      email: orNull(v.email),
+      email: v.email.trim(),
+      preferredContact: orNull(v.contactMethod),
       address: {
         line1: orNull(v.address),
         line2: orNull(v.apartment),
-        city: orNull(v.city),
+        city: v.city.trim(),
         state: orNull(v.state),
         zipCode: v.zipCode.trim(),
         country: orNull(v.country),

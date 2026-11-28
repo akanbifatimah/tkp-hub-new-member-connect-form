@@ -1,4 +1,4 @@
-import { CHURCH } from "./form-config";
+import { CHURCH, EMBLEM } from "./form-config";
 
 /** Public URL of this site. Set NEXT_PUBLIC_SITE_URL in each environment. */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://connect.rccgthekingspalace.org").replace(/\/$/, "");
@@ -16,7 +16,7 @@ export function jsonLd() {
     name: CHURCH.name,
     alternateName: ["TKP", "RCCG The King's Palace"],
     url: CHURCH.website,
-    logo: `${SITE_URL}/tkp-logo.png`,
+    logo: `${SITE_URL}${EMBLEM.src}`,
     image: `${SITE_URL}/opengraph-image`,
     telephone: CHURCH.phoneE164,
     email: CHURCH.email,

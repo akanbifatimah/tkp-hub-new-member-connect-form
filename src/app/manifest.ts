@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { EMBLEM } from "@/lib/form-config";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -9,6 +10,6 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     background_color: "#210e0a",
     theme_color: "#210e0a",
-    icons: [{ src: "/tkp-logo.png", sizes: "520x576", type: "image/png" }],
+    icons: [{ src: EMBLEM.src, type: "image/png" }],
   };
 }

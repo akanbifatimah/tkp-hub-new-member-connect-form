@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { CHURCH } from "@/lib/form-config";
+import { CHURCH, LOGO } from "@/lib/form-config";
 
 const SOCIAL_ICONS: Record<keyof typeof CHURCH.socials, { label: string; path: string }> = {
   youtube: {
@@ -27,10 +27,7 @@ export function Footer() {
     <footer className="relative border-t border-gold-500/15 bg-maroon-950 text-cream-100/80">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.3fr_1fr_1fr]">
         <div>
-          <div className="flex items-center gap-3">
-            <Image src="/tkp-logo.png" alt={`${CHURCH.name} logo`} width={40} height={44} className="h-10 w-auto" />
-            <p className="font-display text-xl font-semibold text-cream-100">{CHURCH.name}</p>
-          </div>
+          <Image src={LOGO.src} alt={`${CHURCH.parent}, ${CHURCH.name}`} width={LOGO.width} height={LOGO.height} className="h-12 w-auto" />
           <address className="mt-5 text-[15px] leading-relaxed not-italic">
             {a.street}
             <br />
@@ -52,7 +49,7 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={SOCIAL_ICONS[k].label}
-                  className="grid size-10 place-items-center rounded-full bg-white/5 ring-1 ring-white/10 transition hover:-translate-y-0.5 hover:bg-gold-500 hover:text-maroon-950"
+                  className="grid size-10 place-items-center rounded-full bg-white/5 ring-1 ring-white/10 transition hover:bg-gold-500 hover:text-maroon-950"
                 >
                   <svg viewBox="0 0 24 24" className="size-4.5 fill-current" aria-hidden>
                     <path d={SOCIAL_ICONS[k].path} />

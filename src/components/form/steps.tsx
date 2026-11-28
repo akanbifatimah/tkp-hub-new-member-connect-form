@@ -1,10 +1,10 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
 import type { ReactNode } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 import {
   AGE_BRACKETS,
+  CONTACT_METHODS,
   COUNTRIES,
   GENDERS,
   HEAR_ABOUT_US,
@@ -18,23 +18,9 @@ import type { NewMemberFormValues } from "@/lib/schema";
 import { useIsClient } from "@/lib/use-client";
 import { ChoiceGroup, ErrorText, RatingScale, SelectField, TextAreaField, TextField, inputBase } from "./fields";
 
-/** Reveals a conditional follow-up field with a smooth height animation. */
+/** Shows a conditional follow-up field. */
 function Reveal({ when, children }: { when: boolean; children: ReactNode }) {
-  return (
-    <AnimatePresence initial={false}>
-      {when ? (
-        <motion.div
-          initial={{ opacity: 0, height: 0 }}
-          animate={{ opacity: 1, height: "auto" }}
-          exit={{ opacity: 0, height: 0 }}
-          transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-          className="overflow-hidden"
-        >
-          <div className="pt-1 pb-0.5">{children}</div>
-        </motion.div>
-      ) : null}
-    </AnimatePresence>
-  );
+  return when ? <div className="pt-1 pb-0.5">{children}</div> : null;
 }
 
 function useStepForm() {
@@ -164,13 +150,12 @@ export function StepContact() {
         error={errors.ageBracket?.message}
         columns="grid grid-cols-3 sm:grid-cols-5"
       />
-      <TextField label="Nationality" registration={register("nationality")} error={errors.nationality?.message} className="sm:max-w-md" />
       <div className="grid gap-5 sm:grid-cols-[2fr_1fr]">
         <TextField label="Address" autoComplete="address-line1" registration={register("address")} error={errors.address?.message} />
         <TextField label="Apartment / Building" autoComplete="address-line2" registration={register("apartment")} error={errors.apartment?.message} />
       </div>
       <div className="grid gap-5 sm:grid-cols-3">
-        <TextField label="City" autoComplete="address-level2" registration={register("city")} error={errors.city?.message} />
+        <TextField label="City" required autoComplete="address-level2" registration={register("city")} error={errors.city?.message} />
         <TextField label="State" autoComplete="address-level1" registration={register("state")} error={errors.state?.message} />
         <TextField
           label="Zip Code / Postal Code"
@@ -193,8 +178,17 @@ export function StepContact() {
       />
       <div className="grid gap-5 sm:grid-cols-2">
         <TextField label="Phone" required type="tel" autoComplete="tel" inputMode="tel" registration={register("phone")} error={errors.phone?.message} />
-        <TextField label="Email" type="email" autoComplete="email" inputMode="email" registration={register("email")} error={errors.email?.message} />
+        <TextField label="Email" required type="email" autoComplete="email" inputMode="email" registration={register("email")} error={errors.email?.message} />
       </div>
+      <ChoiceGroup
+        legend="Way to Contact"
+        name="contactMethod"
+        hint="How would you like our team to reach you?"
+        options={CONTACT_METHODS}
+        registration={register("contactMethod")}
+        error={errors.contactMethod?.message}
+        columns="grid grid-cols-2 sm:grid-cols-4"
+      />
     </div>
   );
 }

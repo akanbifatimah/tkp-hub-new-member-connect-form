@@ -40,10 +40,10 @@ The UI shows `error.message` to the visitor, so keep messages friendly.
     "person": {
       "firstName": "Grace", "middleName": null, "lastName": "Adebayo",
       "gender": "Female", "maritalStatus": "Married", "maritalStatusOther": null,
-      "dateOfBirth": "1994-04-30", "ageBracket": "31-35", "nationality": "Nigerian"
+      "dateOfBirth": "1994-04-30", "ageBracket": "31-35"
     },
     "contact": {
-      "phone": "+1 832 555 0199", "email": "grace@example.com",
+      "phone": "+1 832 555 0199", "email": "grace@example.com", "preferredContact": "WhatsApp",
       "address": { "line1": "12 Palm Ct", "line2": "Apt 4", "city": "Katy", "state": "TX", "zipCode": "77494", "country": "United States" }
     },
     "followUp": {
@@ -121,10 +121,11 @@ Use this to migrate existing entries from `rccgthekingspalace.com/about/`.
 | 30 / 31 | Marital Status / If 'Other', specify | `person.maritalStatus` / `maritalStatusOther` |
 | 15 | Date of Birth (m/d/Y) | `person.dateOfBirth` (YYYY-MM-DD) |
 | 32 | Age Bracket | `person.ageBracket` |
-| 16 | Nationality | `person.nationality` |
+| (removed Nov 2026) | Nationality | no longer collected |
 | 17 / 18 | Address / Apartment / Building | `contact.address.line1` / `line2` |
-| 20 / 21 / 22 / 26 | City / State / Zip / Country | `contact.address.city` / `state` / `zipCode` / `country` |
-| 27 / 28 | Phone / Email | `contact.phone` / `contact.email` |
+| 20 / 21 / 22 / 26 | City (required) / State / Zip (required) / Country | `contact.address.city` / `state` / `zipCode` / `country` |
+| 27 / 28 | Phone / Email (both required) | `contact.phone` / `contact.email` |
+| (new) | Way to Contact: Phone Call, Text Message, WhatsApp, Email (optional) | `contact.preferredContact` |
 | 34 | When is the best time to visit you? | `followUp.bestTimeToVisit` |
 | 61 / 33 / 62 | How did you hear about us? / Who invited you? / If Other | `followUp.hearAboutUs` / `invitedBy` / `hearAboutUsOther` |
 | 36 / 41 / 40 | Will you come again? / Give a thought to membership? / Like to become a member? | `followUp.willComeAgain` / `consideringMembership` / `wantsMembership` |

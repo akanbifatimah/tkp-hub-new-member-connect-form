@@ -53,6 +53,9 @@ export const HEAR_ABOUT_US = [
   "Other",
 ] as const;
 
+/** "Way to Contact": how the guest would like the follow-up team to reach them. */
+export const CONTACT_METHODS = ["Phone Call", "Text Message", "WhatsApp", "Email"] as const;
+
 export const YES_NO_UNDECIDED = ["Yes", "No", "Undecided"] as const;
 export const YES_NO = ["Yes", "No"] as const;
 
@@ -97,7 +100,6 @@ export const STEPS = [
       "dobDay",
       "dobYear",
       "ageBracket",
-      "nationality",
       "address",
       "apartment",
       "city",
@@ -106,6 +108,7 @@ export const STEPS = [
       "country",
       "phone",
       "email",
+      "contactMethod",
     ],
   },
   {
@@ -150,7 +153,6 @@ export const WP_FIELD_MAP: Record<string, number> = {
   maritalStatusOther: 31,
   dateOfBirth: 15,
   ageBracket: 32,
-  nationality: 16,
   address: 17,
   apartment: 18,
   city: 20,
@@ -172,6 +174,14 @@ export const WP_FIELD_MAP: Record<string, number> = {
   comments: 58,
   ...Object.fromEntries(RATING_ITEMS.map((r) => [`ratings.${r.key}`, r.wpFieldId])),
 };
+
+/**
+ * Brand images. To swap one, drop the new file in /public and change the entry.
+ * LOGO: the RCCG The King's Palace wordmark (white lettering) for the dark header and footer.
+ * EMBLEM: the round TKP emblem alone, for the app icon, share card and search results.
+ */
+export const LOGO = { src: "/rccg-wordmark.png", width: 605, height: 107 } as const;
+export const EMBLEM = { src: "/tkp-logo.png", width: 520, height: 576 } as const;
 
 export const CHURCH = {
   name: "The King's Palace",

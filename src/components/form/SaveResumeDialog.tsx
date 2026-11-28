@@ -1,9 +1,7 @@
 "use client";
 
-import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { api, ApiRequestError, resumeUrl } from "@/lib/api";
-import { getLenis } from "@/lib/smooth-scroll";
 import { inputBase } from "./fields";
 
 type Props = {
@@ -31,7 +29,6 @@ export function SaveResumeDialog({ open, onClose, save, defaultEmail = "" }: Pro
     if (!d) return;
     if (open && !d.open) {
       d.showModal();
-      getLenis()?.stop();
       setState({ kind: "saving" });
       setCopied(false);
       setEmailState("idle");
@@ -42,7 +39,6 @@ export function SaveResumeDialog({ open, onClose, save, defaultEmail = "" }: Pro
           setState({ kind: "error", message: e instanceof ApiRequestError ? e.message : "We couldn't save your progress." }),
         );
     } else if (!open && d.open) d.close();
-    if (!open) getLenis()?.start();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run on open toggle only
   }, [open]);
 
@@ -85,10 +81,7 @@ export function SaveResumeDialog({ open, onClose, save, defaultEmail = "" }: Pro
       aria-labelledby="save-title"
       className="m-auto w-[min(92vw,30rem)] overflow-visible bg-transparent p-0 backdrop:bg-maroon-950/70 backdrop:backdrop-blur-sm"
     >
-      <motion.div
-        initial={{ opacity: 0, y: 24, scale: 0.97 }}
-        animate={open ? { opacity: 1, y: 0, scale: 1 } : {}}
-        transition={{ type: "spring", stiffness: 260, damping: 24 }}
+      <div
         className="relative rounded-[28px] bg-cream-100 p-6 shadow-card sm:p-8"
       >
         <button
@@ -182,7 +175,7 @@ export function SaveResumeDialog({ open, onClose, save, defaultEmail = "" }: Pro
             </form>
           </>
         )}
-      </motion.div>
+      </div>
     </dialog>
   );
 }

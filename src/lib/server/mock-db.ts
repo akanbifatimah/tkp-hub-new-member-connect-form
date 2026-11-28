@@ -55,12 +55,12 @@ function seed(): Store {
         maritalStatusOther: null,
         dateOfBirth: null,
         ageBracket: "26-30",
-        nationality: null,
         // ^ mock data only; never real member data
       },
       contact: {
         phone: `+1 832 555 01${10 + i}`,
         email: `${firstName.toLowerCase()}@example.com`,
+        preferredContact: i % 2 ? "WhatsApp" : "Phone Call",
         address: { line1: null, line2: null, city: "Katy", state: "TX", zipCode, country: "United States" },
       },
       followUp: {
